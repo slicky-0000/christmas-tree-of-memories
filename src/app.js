@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {state,clamp,smooth} from './timing.mjs';
 
-const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),hint=document.querySelector('#hint'),replay=document.querySelector('#replay'),memories=document.querySelector('#memories');
+const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),hint=document.querySelector('#hint'),replay=document.querySelector('#replay'),pause=document.querySelector('#pause');
 const viewer=document.querySelector('#viewer'),full=document.querySelector('#full'),counter=document.querySelector('#counter'),download=document.querySelector('#download');
 let current=1,lastFocus;
 function showPhoto(id){
@@ -17,11 +17,13 @@ viewer.addEventListener('close',()=>lastFocus?.focus());
 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
 viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(current-1)}else if(e.key==='ArrowRight'){e.preventDefault();showPhoto(current+1)}});
 let swipeStart=null;full.addEventListener('touchstart',e=>swipeStart=e.touches[0].clientX,{passive:true});full.addEventListener('touchend',e=>{if(swipeStart!==null){let dx=e.changedTouches[0].clientX-swipeStart;if(Math.abs(dx)>45)showPhoto(current+(dx<0?1:-1));swipeStart=null}},{passive:true});
-memories.onclick=()=>showPhoto(1);
 const scene=new T.Scene(),tree=new T.Group();scene.add(tree);
 let renderer;
 const camera=new T.OrthographicCamera(-1,1,1,-1,.1,10000);camera.position.set(0,35,1600);camera.lookAt(0,35,0);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion is the central experience. Provide a visible pause rather than silently skipping it.
+let paused=false;
+function setPaused(value){paused=value;pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Resume animation':'Pause animation');pause.classList.toggle('paused',value)}
+pause.onclick=()=>setPaused(!paused);
 let width=1,height=1,worldH=1250,zoom=1,pan=0,angle=0,dragged=false,active=new Map(),lastDist=0;
 let start=null,replayAt=null,last=0,clock=0,lastPhase='',star,props=[],material;
 const texLoader=new T.TextureLoader();
@@ -61,8 +63,10 @@ const vertex=`
  gl_Position=projectionMatrix*mv;
  float tw=0.72+0.28*sin(time*(1.6+phase*2.)+phase*47.);
  float bright=kind<1.5?0.68:tw;
+ // Red lights take turns fading on and off at a gentle, irregular cadence.
+ if(kind>6.5){float cycle=0.5+0.5*sin(time*(1.8+phase*1.5)+phase*27.0);bright=0.06+0.94*smoothstep(.22,.76,cycle);}
  vTint=tint*(kind>2.5?1.18:0.92);vAlpha=g*bright*(1.-scatter*.42);vKind=kind;
- gl_PointSize=clamp(diameter*pixel*(kind>2.5?2.25:1.55)*(1.+scatter*1.5),1.2,36.);
+ gl_PointSize=clamp(diameter*pixel*(kind>6.5?3.7:(kind>2.5?2.25:1.55))*(1.+scatter*1.5),1.2,42.);
  }`;
 const fragment=`
  varying vec3 vTint;varying float vAlpha;varying float vKind;
@@ -70,7 +74,9 @@ const fragment=`
  float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;
  float core=1.-smoothstep(.15,.78,r);float halo=exp(-r*r*4.6)*(1.-smoothstep(.78,1.,r));
  float a=(vKind>2.5?core*.9+halo*.35:core*.85+halo*.22)*vAlpha;
- vec3 c=vTint*(1.+core*.35);gl_FragColor=vec4(c,a);
+ vec3 c=vTint*(1.+core*.35);
+ if(vKind>6.5){c=mix(vec3(1.,.025,.04),vec3(1.,.72,.42),pow(core,5.));a=(core*.75+halo*.7)*vAlpha;}
+ gl_FragColor=vec4(c,a);
  }`;
 function pine(buffer){
  const d=new DataView(buffer),n=buffer.byteLength/16;
@@ -106,13 +112,13 @@ function initProps(rows,atlas){
 let lastState;
 function loop(now){
  if(start===null){start=now;last=now}
- const dt=document.hidden?0:Math.min(1,(now-last)/1000);last=now;
- if(!viewer.open){clock+=dt;if(!active.size&&!reduced)angle+=dt*.075}
- const s=state(clock,replayAt,reduced);lastState=s;uniforms.growth.value=s.growth;uniforms.scatter.value=s.scatter;uniforms.time.value=clock;
- if(s.phase!==lastPhase){lastPhase=s.phase;hint.textContent={grow:'A little Christmas magic is growing.',hold:'Make a wish…',burst:'',return:'Memories are finding their way home.',memories:'Drag to turn · pinch to zoom · tap a photo or the star'}[s.phase];replay.disabled=s.phase!=='memories';memories.disabled=s.phase!=='memories'}
+ const dt=document.hidden?0:Math.min(.35,Math.max(0,(now-last)/1000));last=now;
+ if(!viewer.open&&!paused){clock+=dt;if(!active.size)angle+=dt*.23}
+ const s=state(clock,replayAt);lastState=s;if(stage.dataset.phase!==s.phase)stage.dataset.phase=s.phase;uniforms.growth.value=s.growth;uniforms.scatter.value=s.scatter;uniforms.time.value=clock;
+ if(s.phase!==lastPhase){lastPhase=s.phase;hint.textContent={grow:'A little Christmas magic is growing.',hold:'Make a wish…',burst:'',return:'Memories are finding their way home.',memories:'Drag to turn · pinch to zoom · tap a photo or the star'}[s.phase];replay.disabled=s.phase!=='memories'}
  tree.rotation.y=angle;recalcProps(s);renderer.render(scene,camera);requestAnimationFrame(loop)
 }
-function trigger(){if(lastState?.phase==='memories'){replayAt=clock;replay.disabled=true;memories.disabled=true}}
+function trigger(){if(lastState?.phase==='memories'){replayAt=clock;replay.disabled=true;setPaused(false)}}
 replay.onclick=trigger;
 const ray=new T.Raycaster();
 function tap(x,y){
@@ -121,15 +127,15 @@ function tap(x,y){
  const hit=ray.intersectObjects(props.filter(o=>o.row[0]>0&&o.sprite.visible&&o.sprite.material.opacity>.36).map(o=>o.sprite))[0];if(hit)showPhoto(hit.object.userData.id)
 }
 const dist=()=>{const [a,b]=active.values();return Math.hypot(a.x-b.x,a.y-b.y)};
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY});if(active.size===1)dragged=false;else{dragged=true;lastDist=dist()}});
+stage.addEventListener('pointerdown',e=>{try{stage.setPointerCapture(e.pointerId)}catch(_){};active.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY});if(active.size===1)dragged=false;else{dragged=true;lastDist=dist()}});
 stage.addEventListener('pointermove',e=>{let p=active.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(active.size>1){const d=dist();if(lastDist>0&&d>0)setZoom(zoom*d/lastDist);lastDist=d;dragged=true}else{if(Math.hypot(p.x-p.ox,p.y-p.oy)>7)dragged=true;if(dragged){angle+=dx*.008;if(zoom>1){pan=clamp(pan+dy*worldH/height/zoom,-420,420);resize()}}}});
 function up(e){if(!active.has(e.pointerId))return;const canTap=active.size===1&&!dragged&&e.type==='pointerup';active.delete(e.pointerId);if(canTap)tap(e.clientX,e.clientY);if(!active.size)lastDist=0}
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',e=>{active.delete(e.pointerId);if(!active.size)lastDist=0});document.addEventListener('visibilitychange',()=>{active.clear();lastDist=0;last=performance.now()});window.addEventListener('pageshow',e=>{if(e.persisted){active.clear();last=performance.now();if(!viewer.open){clock=0;angle=0;replayAt=null;lastPhase=''}}});stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
 async function image(url){return new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url})}
 async function boot(){
- try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setClearColor(0x000000,0);stage.append(renderer.domElement);resize();window.addEventListener('resize',resize);
- const [bin,rows,atlas]=await Promise.all([fetch('./assets/pine.bin').then(r=>{if(!r.ok)throw Error('Tree not found');return r.arrayBuffer()}),fetch('./assets/decor.json').then(r=>{if(!r.ok)throw Error('Decor not found');return r.json()}),image('./photos/prints.webp')]);
+ try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);stage.append(renderer.domElement);resize();window.addEventListener('resize',resize);
+ const [bin,rows,atlas]=await Promise.all([fetch('./assets/pine.bin?v=2').then(r=>{if(!r.ok)throw Error('Tree not found');return r.arrayBuffer()}),fetch('./assets/decor.json').then(r=>{if(!r.ok)throw Error('Decor not found');return r.json()}),image('./photos/prints.webp')]);
  pine(bin);initProps(rows,atlas);resize();loading.hidden=true;requestAnimationFrame(loop);
- }catch(e){console.error(e);loading.textContent='The tree could not load. You can still view the memories.';memories.disabled=false}
+ }catch(e){console.error(e);loading.textContent='The tree could not load. Please refresh to try again.'}
 }
 boot();

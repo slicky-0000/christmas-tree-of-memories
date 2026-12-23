@@ -14,7 +14,7 @@ import json
 ASSETS = Path(__file__).resolve().parents[1]/'docs'/'assets'
 rng=Random(12252026)
 rnd,uniform,pick=rng.random,rng.uniform,rng.choice
-WOOD, BODY, GREEN, GOLD, BULB, FIREFLY, HALO = range(7)
+WOOD, BODY, GREEN, GOLD, BULB, FIREFLY, HALO, RED = range(8)
 dark=['0b4936','105039','095940','0a6141','124438','125a42','164d37']
 green=['0e9b68','17a76a','10bd7b','15a975','42d57b','5cc779','35dd97','3ea45d','26ac79','7deb9f','0c814f']
 blue=['9bffd6','a9fac2','caffd8','f7ffc7','99f185','75efbf']
@@ -130,6 +130,14 @@ for k,(num,y,offset) in enumerate(zip([2,3,4,6,7,8,9,11],[245,332,416,501,593,68
             add(pick([-1,-1,-2,-2,-3]),a+tau*.28/num,y-46+uniform(-4,4),r-31,uniform(12,21),uniform(8,17))
 for i in range(4):
     add(-1-i%2,i*pi*.5+.35,171+i%2*14,41,17.4,10)
+
+# Alternate red lamps around the entire pine, on a second loose spiral.
+for i in range(224):
+    t=((i+.42)/224)**.82
+    a=t*5.2*tau+1.82
+    r=27+331*t
+    y=148+710*t+9*sin(a*2.0)+uniform(-12,12)
+    dot(*branch_point(a,r+uniform(-5,10),y),pick(['ff1426','ff3039','ff4d48']),uniform(6.8,9.3),RED)
 
 # Group by material to avoid overdraw from the dim particles, then randomize
 # inside groups. A reduced-density reader can subsample all heights uniformly.

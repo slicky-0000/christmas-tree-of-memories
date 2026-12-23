@@ -1,8 +1,7 @@
-export const GROW=8,HOLD=7,BURST=.24,RETURN=4.4;
+export const GROW=8,HOLD=5,BURST=.24,RETURN=4.4;
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-export function state(elapsed,replayAt=null,reduced=false){
-  if(reduced&&replayAt===null)return {phase:'memories',growth:1,scatter:0,photos:1};
+export function state(elapsed,replayAt=null){
   const e=replayAt===null?elapsed-GROW-HOLD:elapsed-replayAt;
   if(replayAt===null&&elapsed<GROW)return {phase:'grow',growth:smooth(elapsed/GROW),scatter:0,photos:0};
   if(e<0)return {phase:'hold',growth:1,scatter:0,photos:0};

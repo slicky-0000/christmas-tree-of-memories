@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {state,GROW,HOLD,BURST,RETURN} from '../src/timing.mjs';
 assert.equal(state(0).phase,'grow');
-assert.equal(HOLD,5);
+assert.equal(HOLD,4);
 // iOS Reduce Motion must not skip the requested opening animation.
 assert.equal(state(0,null,true).phase,'grow');
 assert.equal(state(GROW+2,null,true).phase,'hold');

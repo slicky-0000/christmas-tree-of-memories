@@ -1,3 +1,4 @@
+import('./gift-art.js?v=7').catch(err=>console.warn('Using gift poster',err));
 import {isGiftAnswer} from './gift-answer.mjs?v=1';
 const gate=document.querySelector('#gift-gate'),experience=document.querySelector('#experience'),choice=document.querySelector('#gate-choice'),answer=document.querySelector('#gate-answer'),reminder=document.querySelector('#gate-reminder'),input=document.querySelector('#gift-answer'),feedback=document.querySelector('#gift-feedback');
 let revealed=false,exitTimer;
@@ -22,7 +23,7 @@ answer.addEventListener('submit',async e=>{
  }
  if(revealed)return;revealed=true;clearTimeout(exitTimer);input.blur();
  gate.hidden=true;document.body.classList.remove('gift-pending');experience.hidden=false;document.title='Merry Christmas, baba!';
- try{await import('./app.js?v=5')}catch(error){console.error(error);document.querySelector('#loading').textContent='Something went wrong. Please refresh to try again.'}
+ try{await import('./app.js?v=7')}catch(error){console.error(error);document.querySelector('#loading').textContent='Something went wrong. Please refresh to try again.'}
 });
 window.addEventListener('pageshow',e=>{if(e.persisted&&revealed)location.reload()});
 

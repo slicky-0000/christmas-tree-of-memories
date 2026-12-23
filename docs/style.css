@@ -29,34 +29,32 @@ button:active{background:#fff2}button:disabled{opacity:.32;cursor:default}button
 
 #video-download{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:.8rem;font-weight:600;padding:0 13px;border-radius:25px;background:#d6bb8520;border:1px solid #d6bb8535;color:#ffedc4;white-space:nowrap}#video-download:active{background:#d6bb8540}
 
-/* Gift reveal: evergreen, velvet ribbon, champagne gold. */
-[hidden]{display:none!important}
-#gift-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;position:relative;overflow:auto;isolation:isolate;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 38%,#1c4937 0%,#0a241c 48%,#040e10 85%);}
-.gift-sparkles{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
-radial-gradient(circle at 7% 12%,#f6e5b9 0 1px,transparent 3px),radial-gradient(circle at 91% 13%,#e9cc8b 0 2px,transparent 5px),radial-gradient(circle at 15% 35%,#cc5b51 0 2px,transparent 7px),radial-gradient(circle at 88% 42%,#f4db96 0 1px,transparent 4px),radial-gradient(circle at 4% 76%,#edd6a0 0 2px,transparent 7px),radial-gradient(circle at 97% 73%,#c4504a 0 2px,transparent 8px),radial-gradient(circle at 22% 92%,#e9cc8b 0 1px,transparent 5px),radial-gradient(circle at 70% 5%,#f6e5b9 0 1px,transparent 4px),radial-gradient(circle at 58% 90%,#e9cc8b 0 1px,transparent 5px),radial-gradient(circle at 68% 72%,#e1bf6d44 0 1px,transparent 5px);animation:gift-shimmer 4.5s ease-in-out infinite alternate;}
-@keyframes gift-shimmer{from{opacity:.45}to{opacity:1}}
-.gate-card{position:relative;width:min(100%,425px);padding:32px 28px 23px;text-align:center;border-radius:30px;border:1px solid #d8b87567;background:linear-gradient(155deg,#162e25f5,#091b17f7 75%);box-shadow:0 20px 80px #0007,inset 0 0 0 5px #0b1b1770;overflow:hidden;}
-.gate-card::before{content:"";position:absolute;left:20%;right:20%;top:0;height:1px;background:linear-gradient(90deg,transparent,#f9dca1,transparent);}
-.gate-art{width:130px;height:114px;margin:0 auto 3px;filter:drop-shadow(0 0 19px #e4ae5340);}.gate-art svg{width:100%;height:100%}
-.gate-kicker{font:normal 2.1rem/1 GreatVibes,cursive;color:#ffe8af;margin:0 0 17px;text-shadow:0 0 15px #d7b76460}
-.gate-card h2{font-size:clamp(1.45rem,5.4vw,1.9rem);font-weight:650;letter-spacing:-.045em;line-height:1.17;margin:0;color:#fff3db;outline:none}
-.gate-copy{font-size:.93rem;line-height:1.6;color:#b9c2b0;margin:10px auto 22px;max-width:310px}
-.gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#gift-gate button{font-family:inherit;min-height:48px;width:auto;height:auto;border-radius:15px;padding:11px 18px;font-weight:650;font-size:.95rem;letter-spacing:-.01em}
-#gift-gate .gate-primary{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff0d5;background:linear-gradient(150deg,#a64747,#782e37);border:1px solid #dca86b89;box-shadow:0 3px 20px #a6424326}
-#gift-gate .gate-primary:active{background:#b75555}
-#gift-gate .gate-secondary{border:1px solid #cfb87c60;background:#ffffff08;color:#f3dfb3}
-#gift-gate .gate-wide{width:100%}
-#gift-gate .gate-back{font-size:.83rem;color:#c3bcaa;background:transparent;min-height:40px;padding:6px 12px;font-weight:500;margin:8px auto 0}
-#gift-answer{width:100%;background:#061410;color:#fff3db;border:1px solid #c6b17c66;border-radius:13px;padding:13px 14px;font:inherit;font-size:16px;outline:none;text-align:left;min-height:50px}
-#gift-answer:focus{border-color:#f3d99b;box-shadow:0 0 0 3px #e9c87b19}
-#gift-answer::placeholder{color:#98a398}.gate-feedback{min-height:20px;margin:7px 0;color:#ffd3b6;font-size:.82rem;text-align:left}
-.gate-seal{display:flex;align-items:center;justify-content:center;gap:10px;color:#e4c57c78;margin:20px auto 0;font-size:.8rem}.gate-seal span{width:40px;height:1px;background:linear-gradient(90deg,transparent,#c9aa6466,transparent)}
+/* Gift check: the particle-wrapped present is the only ornament. */
+[hidden]{display:none!important}body.gift-pending{overflow:auto;overscroll-behavior-y:contain}
+#gift-gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;padding:max(28px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(ellipse at 39% 47%,#143529 0%,#071b18 47%,#040e10 80%)}
+.gate-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(20px,5vw,74px);max-width:1100px;width:100%;padding:0}
+.gate-art{position:relative;aspect-ratio:1;max-width:min(560px,68svh);width:100%;justify-self:center;isolation:isolate}
+.gate-art img,.gate-art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.gate-art canvas{pointer-events:none}.gift-art-ready img{visibility:hidden}
+.gate-content{width:min(100%,380px);justify-self:start}
+.gate-content h2{font-weight:530;font-size:clamp(1.9rem,3.6vw,3.15rem);letter-spacing:-.035em;line-height:1.14;text-wrap:balance;color:#f2e6ce;margin:0 0 27px;outline:none}
+.gate-copy{font-size:1rem;color:#b8b8a9;line-height:1.5;max-width:30ch;margin:-12px 0 24px}
+.gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:330px}
+#gift-gate button{display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:560;font-size:1rem;min-height:50px;width:auto;height:auto;border-radius:8px;padding:11px 18px;letter-spacing:0;box-shadow:none}
+#gift-gate .gate-primary{background:#e6c999;border:1px solid #e6c999;color:#10251e;}#gift-gate .gate-primary:hover{background:#f2dcaf}#gift-gate .gate-primary:active{background:#d4b784}
+#gift-gate .gate-secondary{background:transparent;color:#e7cfaa;border:1px solid #c2ac8280}#gift-gate .gate-secondary:hover{background:#ffffff0b}
+#gift-gate .gate-wide{width:100%;max-width:380px}
+#gift-gate .gate-back{background:transparent;color:#b6b7a9;font-size:.88rem;font-weight:450;margin:12px 0 0;min-height:44px;padding:8px 0;border:0}
+#gift-answer{width:100%;max-width:380px;min-height:54px;border:1px solid #b9aa8470;border-radius:8px;background:#061612;color:#f6eddd;padding:13px 15px;font:inherit;font-size:16px;outline:none}
+#gift-answer:focus{border-color:#e6c999;box-shadow:0 0 0 2px #e6c99925}
+#gift-answer::placeholder{color:#98a398}.gate-feedback{font-size:.84rem;line-height:1.4;color:#ffd0bb;min-height:19px;margin:8px 0 13px;text-align:left}
 .gate-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-#gate-reminder:not([hidden]){animation:gift-reminder .45s ease both}
-@keyframes gift-reminder{from{opacity:.3;transform:scale(.985)}to{opacity:1;transform:none}}
-@media(max-height:590px){#gift-gate{padding:18px 20px}.gate-card{padding:20px 24px 18px}.gate-art{width:90px;height:79px}.gate-kicker{margin-bottom:9px}.gate-copy{margin:8px auto 14px}.gate-seal{margin-top:12px}}
-@media(prefers-reduced-motion:reduce){.gift-sparkles,#gate-reminder{animation:none}}
+#gate-reminder:not([hidden]){animation:gift-reminder .35s ease both}@keyframes gift-reminder{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:760px),(orientation:portrait){#gift-gate{background:radial-gradient(ellipse at 50% 35%,#143529 0%,#071b18 47%,#040e10 80%)}.gate-card{grid-template-columns:1fr;gap:clamp(22px,4vh,48px);padding:0;max-width:640px;justify-items:center}.gate-art{width:min(100%,420px,48svh);max-width:none}.gate-content{justify-self:center;text-align:center;width:min(100%,390px)}.gate-content h2{font-size:clamp(1.9rem,6.5vw,2.7rem);margin-bottom:24px;max-width:17ch;margin-left:auto;margin-right:auto}.gate-copy{margin-left:auto;margin-right:auto}.gate-actions{margin:0 auto}.gate-feedback{text-align:left}.gate-back{margin:12px auto 0!important}}
+@media(max-height:590px){#gift-gate{padding:18px 24px}.gate-card{gap:16px}.gate-art{max-height:35svh;max-width:35svh}.gate-content h2{font-size:1.65rem;margin-bottom:16px}.gate-copy{margin-bottom:14px}#gift-gate button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#gate-reminder{animation:none}}
 
 
-body.gift-pending{overflow:auto;overscroll-behavior-y:contain}
+/* The preview floats beside the scene; it never blocks or blurs the tree. */
+#viewer{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;margin:0;width:min(285px,32vw);padding:10px;border:1px solid #d8c59b37;border-radius:15px;background:#0c1b18ef;box-shadow:0 8px 32px #0006;max-height:unset;z-index:8}#viewer::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}.viewtop{padding:0 1px 7px;gap:5px}.preview-actions{display:flex;gap:1px}.preview-actions button{width:38px;height:38px;min-width:38px;padding:0}.preview-actions button svg{width:20px;height:20px}.viewtop .preview-actions button{background:transparent;border:1px solid transparent}.viewtop .preview-actions button:active{background:#ffffff12}.picture{border-radius:9px;background:transparent}.picture img{max-height:min(31vh,230px);max-height:min(31dvh,230px);min-height:0;max-width:100%;object-fit:contain;touch-action:pan-y;border-radius:8px}
+@media(max-width:760px){#viewer{inset:auto auto max(12px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(274px,75vw);padding:8px}.picture img{max-height:20vh;max-height:20dvh}.preview-open #experience footer{visibility:hidden}}

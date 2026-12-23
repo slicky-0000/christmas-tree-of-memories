@@ -2,20 +2,20 @@ import * as T from 'three';
 import {state,clamp,smooth} from './timing.mjs';
 
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),hint=document.querySelector('#hint'),replay=document.querySelector('#replay'),pause=document.querySelector('#pause');
-const viewer=document.querySelector('#viewer'),full=document.querySelector('#full'),counter=document.querySelector('#counter'),download=document.querySelector('#download');
+const viewer=document.querySelector('#viewer'),full=document.querySelector('#full'),counter=document.querySelector('#counter');
 let current=1,lastFocus;
 function showPhoto(id){
  current=(id+49)%50+1;
  full.src='./photos/'+String(current).padStart(2,'0')+'.webp';full.alt='Christmas memory '+current+' of 50';
- counter.textContent=current+' / 50';download.href=full.src;download.download='memory-'+String(current).padStart(2,'0')+'.webp';
- if(!viewer.open){lastFocus=document.activeElement;viewer.showModal();document.querySelector('#close').focus()}
+ counter.textContent=current+' / 50';
+ if(!viewer.open){lastFocus=document.activeElement;viewer.show();document.body.classList.add('preview-open');document.querySelector('#close').focus({preventScroll:true})}
 }
 document.querySelector('#close').onclick=()=>viewer.close();
 document.querySelector('#prev').onclick=()=>showPhoto(current-1);
 document.querySelector('#next').onclick=()=>showPhoto(current+1);
-viewer.addEventListener('close',()=>lastFocus?.focus());
+viewer.addEventListener('close',()=>{document.body.classList.remove('preview-open');lastFocus?.focus({preventScroll:true})});
 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
-viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(current-1)}else if(e.key==='ArrowRight'){e.preventDefault();showPhoto(current+1)}});
+viewer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();viewer.close()}else if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(current-1)}else if(e.key==='ArrowRight'){e.preventDefault();showPhoto(current+1)}});
 let swipeStart=null;full.addEventListener('touchstart',e=>swipeStart=e.touches[0].clientX,{passive:true});full.addEventListener('touchend',e=>{if(swipeStart!==null){let dx=e.changedTouches[0].clientX-swipeStart;if(Math.abs(dx)>45)showPhoto(current+(dx<0?1:-1));swipeStart=null}},{passive:true});
 const scene=new T.Scene(),tree=new T.Group();scene.add(tree);
 let renderer;
@@ -113,7 +113,7 @@ let lastState;
 function loop(now){
  if(start===null){start=now;last=now}
  const dt=document.hidden?0:Math.min(.35,Math.max(0,(now-last)/1000));last=now;
- if(!viewer.open&&!paused){clock+=dt;if(!active.size)angle+=dt*.23}
+ if(!paused){clock+=dt;if(!active.size)angle+=dt*.23}
  const s=state(clock,replayAt);lastState=s;if(stage.dataset.phase!==s.phase)stage.dataset.phase=s.phase;uniforms.growth.value=s.growth;uniforms.scatter.value=s.scatter;uniforms.time.value=clock;
  if(s.phase!==lastPhase){lastPhase=s.phase;hint.textContent={grow:'A little Christmas magic is growing.',hold:'Make a wish…',burst:'',return:'Memories are finding their way home.',memories:'Drag to turn · pinch to zoom · tap a photo or the star'}[s.phase];replay.disabled=s.phase!=='memories'}
  tree.rotation.y=angle;recalcProps(s);renderer.render(scene,camera);requestAnimationFrame(loop)
@@ -123,8 +123,8 @@ replay.onclick=trigger;
 const ray=new T.Raycaster();
 function tap(x,y){
  if(!lastState||lastState.phase!=='memories')return;const r=stage.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);
- if(ray.intersectObject(star).length){trigger();return}
- const hit=ray.intersectObjects(props.filter(o=>o.row[0]>0&&o.sprite.visible&&o.sprite.material.opacity>.36).map(o=>o.sprite))[0];if(hit)showPhoto(hit.object.userData.id)
+ if(ray.intersectObject(star).length){if(viewer.open)viewer.close();trigger();return}
+ const hit=ray.intersectObjects(props.filter(o=>o.row[0]>0&&o.sprite.visible&&o.sprite.material.opacity>.36).map(o=>o.sprite))[0];if(hit)showPhoto(hit.object.userData.id);else if(viewer.open)viewer.close()
 }
 const dist=()=>{const [a,b]=active.values();return Math.hypot(a.x-b.x,a.y-b.y)};
 stage.addEventListener('pointerdown',e=>{try{stage.setPointerCapture(e.pointerId)}catch(_){};active.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY});if(active.size===1)dragged=false;else{dragged=true;lastDist=dist()}});

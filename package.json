@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --minify --format=esm --outfile=docs/app.js --legal-comments=linked",
-    "test": "node tests/timing.test.mjs"
+    "build": "esbuild src/app.js src/gift-art.js --bundle --splitting --minify --format=esm --outdir=docs --chunk-names=chunks/[name]-[hash] --legal-comments=linked",
+    "test": "node tests/timing.test.mjs && node tests/gift-answer.test.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

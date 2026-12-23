@@ -1,0 +1,28 @@
+import {isGiftAnswer} from './gift-answer.mjs?v=1';
+const gate=document.querySelector('#gift-gate'),experience=document.querySelector('#experience'),choice=document.querySelector('#gate-choice'),answer=document.querySelector('#gate-answer'),reminder=document.querySelector('#gate-reminder'),input=document.querySelector('#gift-answer'),feedback=document.querySelector('#gift-feedback');
+let revealed=false,exitTimer;
+function setScreen(screen){
+ clearTimeout(exitTimer);
+ for(const node of [choice,answer,reminder])node.hidden=node!==screen;
+ document.querySelector('.gate-card').setAttribute('aria-labelledby',screen.querySelector('h2').id);
+ feedback.textContent='';input.removeAttribute('aria-invalid');
+ screen.querySelector('h2').focus({preventScroll:true});
+}
+document.querySelector('#gift-yes').addEventListener('click',()=>{setScreen(answer);input.value='';input.focus({preventScroll:true})});
+document.querySelector('#gift-no').addEventListener('click',()=>{setScreen(reminder);exitTimer=setTimeout(()=>{if(!revealed&&!reminder.hidden)window.close()},1800)});
+document.querySelector('#gift-close').addEventListener('click',()=>{window.close()});
+document.querySelector('#gift-retry').addEventListener('click',()=>setScreen(choice));
+document.querySelector('#gift-back').addEventListener('click',()=>setScreen(choice));
+input.addEventListener('input',()=>{feedback.textContent='';input.removeAttribute('aria-invalid')});
+answer.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!isGiftAnswer(input.value)){
+  feedback.textContent='Not quite. Take another look at your gift and try again.';
+  input.setAttribute('aria-invalid','true');input.focus({preventScroll:true});return;
+ }
+ if(revealed)return;revealed=true;clearTimeout(exitTimer);input.blur();
+ gate.hidden=true;document.body.classList.remove('gift-pending');experience.hidden=false;document.title='Merry Christmas, baba!';
+ try{await import('./app.js?v=5')}catch(error){console.error(error);document.querySelector('#loading').textContent='Something went wrong. Please refresh to try again.'}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted&&revealed)location.reload()});
+

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#020e10"><meta name="robots" content="noindex"><title>Merry Christmas, baba!</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main id="experience" aria-label="An interactive Christmas tree of memories">
+  <div id="stage" aria-label="Drag to turn the Christmas tree, pinch to zoom"></div>
+  <header><h1>Merry Christmas, baba!</h1></header>
+  <div id="loading" role="status">Gathering the lights…</div>
+  <footer><p id="hint" aria-live="polite">A little Christmas magic is growing.</p><div class="controls"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="replay" aria-label="Replay the starburst" disabled>✦</button><button id="memories" disabled>Photos</button></div></footer>
+</main>
+<dialog id="viewer" aria-label="Christmas memories"><div class="viewtop"><span id="counter"></span><button id="close" aria-label="Close photo">×</button></div><div class="picture"><button id="prev" aria-label="Previous photo">‹</button><img id="full" alt="Christmas memory"><button id="next" aria-label="Next photo">›</button></div><a id="download" download>Save photo</a></dialog>
+<script type="module" src="./app.js"></script></body></html>

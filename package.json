@@ -1,0 +1,15 @@
+{
+  "name": "christmas-tree-of-memories",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=esm --outfile=docs/app.js --legal-comments=linked",
+    "test": "node tests/timing.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

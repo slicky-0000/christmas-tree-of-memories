@@ -48,7 +48,7 @@ function resize(){
  renderer.setSize(width,height,false);const header=document.querySelector('header');header.style.top=Math.max(12,height*(.5-(449-35)/worldH)-header.offsetHeight-height/worldH*62-12)+'px';if(material)material.uniforms.pixel.value=height/worldH*zoom*renderer.getPixelRatio();
 }
 function setZoom(v){zoom=clamp(v,.78,2.8);if(zoom<=1)pan=0;resize()}
-document.querySelector('#in').onclick=()=>setZoom(zoom*1.3);document.querySelector('#out').onclick=()=>setZoom(zoom/1.3);
+document.addEventListener('keydown',e=>{if(!renderer||viewer.open||e.ctrlKey||e.metaKey)return;if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(zoom*1.3)}else if(e.key==='-'){e.preventDefault();setZoom(zoom/1.3)}});
 const uniforms={growth:{value:0},scatter:{value:0},time:{value:0},pixel:{value:1}};
 const vertex=`
  attribute vec3 tint;attribute float diameter;attribute float kind;attribute float phase;attribute vec3 launch;attribute float speed;

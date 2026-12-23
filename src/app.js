@@ -80,7 +80,7 @@ const fragment=`
  }`;
 function pine(buffer){
  const d=new DataView(buffer),n=buffer.byteLength/16;
- const stride=width<650?2:1,N=Math.ceil(n/stride),p=new Float32Array(N*3),c=new Float32Array(N*3),diam=new Float32Array(N),kind=new Float32Array(N),phase=new Float32Array(N),launch=new Float32Array(N*3),speed=new Float32Array(N);
+ const stride=width<650||navigator.maxTouchPoints>0?2:1,N=Math.ceil(n/stride),p=new Float32Array(N*3),c=new Float32Array(N*3),diam=new Float32Array(N),kind=new Float32Array(N),phase=new Float32Array(N),launch=new Float32Array(N*3),speed=new Float32Array(N);
  for(let i=0,j=0;i<n;i+=stride,j++){const o=i*16,k=j*3;
  p[k]=d.getInt16(o,true)/24;p[k+1]=500-d.getInt16(o+2,true)/24;p[k+2]=d.getInt16(o+4,true)/24;
  for(let a=0;a<3;a++){c[k+a]=d.getUint8(o+6+a)/255;launch[k+a]=(d.getUint8(o+12+a)-128)/126}
@@ -133,7 +133,7 @@ function up(e){if(!active.has(e.pointerId))return;const canTap=active.size===1&&
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',e=>{active.delete(e.pointerId);if(!active.size)lastDist=0});document.addEventListener('visibilitychange',()=>{active.clear();lastDist=0;last=performance.now()});window.addEventListener('pageshow',e=>{if(e.persisted){active.clear();last=performance.now();if(!viewer.open){clock=0;angle=0;replayAt=null;lastPhase=''}}});stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
 async function image(url){return new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url})}
 async function boot(){
- try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);stage.append(renderer.domElement);resize();window.addEventListener('resize',resize);
+ try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,navigator.maxTouchPoints>0?1.45:1.6));renderer.setClearColor(0x000000,0);stage.append(renderer.domElement);resize();window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);document.fonts.ready.then(resize);
  const [bin,rows,atlas]=await Promise.all([fetch('./assets/pine.bin?v=2').then(r=>{if(!r.ok)throw Error('Tree not found');return r.arrayBuffer()}),fetch('./assets/decor.json').then(r=>{if(!r.ok)throw Error('Decor not found');return r.json()}),image('./photos/prints.webp')]);
  pine(bin);initProps(rows,atlas);resize();loading.hidden=true;requestAnimationFrame(loop);
  }catch(e){console.error(e);loading.textContent='The tree could not load. Please refresh to try again.'}

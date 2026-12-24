@@ -53,7 +53,7 @@ async function reveal(e){
  }
  if(revealed)return;revealed=true;clearTimeout(exitTimer);startMusic();input.blur();
  if(disposeGift)disposeGift();gate.hidden=true;document.body.classList.remove('gift-pending');experience.hidden=false;document.title='Merry Christmas, baba!';
- try{await import('./app.js?v=7')}catch(error){console.error(error);document.querySelector('#loading').textContent='Something went wrong. Please refresh to try again.'}
+ try{await import('./app.js?v=13')}catch(error){console.error(error);document.querySelector('#loading').textContent='Something went wrong. Please refresh to try again.'}
 }
 answer.querySelector('button[type="submit"]').addEventListener('click',reveal);
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)reveal(e)});

@@ -115,7 +115,7 @@ function loop(now){
  const dt=document.hidden?0:Math.min(.35,Math.max(0,(now-last)/1000));last=now;
  if(!paused){clock+=dt;if(!active.size)angle+=dt*.23}
  const s=state(clock,replayAt);lastState=s;if(stage.dataset.phase!==s.phase)stage.dataset.phase=s.phase;uniforms.growth.value=s.growth;uniforms.scatter.value=s.scatter;uniforms.time.value=clock;
- if(s.phase!==lastPhase){lastPhase=s.phase;hint.textContent={grow:'A little Christmas magic is growing.',hold:'Make a wish…',burst:'',return:'Memories are finding their way home.',memories:'Drag to turn · pinch to zoom · tap a photo or the star'}[s.phase];replay.disabled=s.phase!=='memories'}
+ if(s.phase!==lastPhase){lastPhase=s.phase;hint.textContent={grow:'A little Christmas joy is growing.',hold:'Make a wish…',burst:'',return:'Memories are finding their way home.',memories:'Drag to turn · pinch to zoom · tap a photo or the star'}[s.phase];replay.disabled=s.phase!=='memories'}
  tree.rotation.y=angle;recalcProps(s);renderer.render(scene,camera);requestAnimationFrame(loop)
 }
 function trigger(){if(lastState?.phase==='memories'){replayAt=clock;replay.disabled=true;setPaused(false)}}

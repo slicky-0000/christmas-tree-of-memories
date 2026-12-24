@@ -3,13 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js src/gift-art.js --bundle --splitting --minify --format=esm --outdir=docs --chunk-names=chunks/[name]-[hash] --legal-comments=linked",
-    "test": "node tests/timing.test.mjs && node tests/gift-answer.test.mjs"
+    "build": "npm run build:gift && esbuild src/app.js --bundle --minify --format=esm --outdir=docs --legal-comments=linked",
+    "build:gift": "esbuild src/gift-art.js --bundle --minify --format=esm --target=es2018 --outdir=docs",
+    "poster": "node tools/gift-poster.cjs",
+    "test": "node tests/timing.test.mjs && node tests/gift-answer.test.mjs && node tests/gift-art.test.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "@napi-rs/canvas": "0.1.100"
   }
 }

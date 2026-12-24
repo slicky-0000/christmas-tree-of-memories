@@ -33,9 +33,16 @@ button:active{background:#fff2}button:disabled{opacity:.32;cursor:default}button
 [hidden]{display:none!important}body.gift-pending{overflow:auto;overscroll-behavior-y:contain}
 #gift-gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;padding:max(28px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(ellipse at 39% 47%,#143529 0%,#071b18 47%,#040e10 80%)}
 .gate-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(20px,5vw,74px);max-width:1100px;width:100%;padding:0}
-.gate-art{position:relative;aspect-ratio:1;max-width:min(560px,68svh);width:100%;justify-self:center;isolation:isolate}
+.gate-art{position:relative;max-width:min(560px,76vh);max-width:min(560px,76svh);width:100%;justify-self:center;isolation:isolate;user-select:none;-webkit-user-select:none}
+.gate-art::before{content:"";display:block;padding-top:100%}
 .gate-art img,.gate-art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-.gate-art canvas{pointer-events:none}.gift-art-ready img{visibility:hidden}
+.gate-art canvas,.gate-art img{pointer-events:none}.gift-art-ready img{visibility:hidden}
+.gate-art:not(.gift-art-ready) img{animation:gift-float 4s ease-in-out infinite}
+@keyframes gift-float{50%{transform:translateY(-1.5%) rotate(-1deg)}}
+#gift-gate #gift-motion{position:absolute;inset:8% 18% 9%;width:64%;height:83%;cursor:grab;touch-action:pan-y pinch-zoom;padding:0;background:transparent;border:0;border-radius:24%;-webkit-touch-callout:none}
+#gift-gate #gift-motion:active{cursor:grabbing}
+#gift-motion svg{display:none;pointer-events:none}
+#gift-motion.is-still svg{display:block}
 .gate-content{width:min(100%,380px);justify-self:start}
 .gate-content h2{font-weight:530;font-size:clamp(1.9rem,3.6vw,3.15rem);letter-spacing:-.035em;line-height:1.14;text-wrap:balance;color:#f2e6ce;margin:0 0 27px;outline:none}
 .gate-copy{font-size:1rem;color:#b8b8a9;line-height:1.5;max-width:30ch;margin:-12px 0 24px}
@@ -50,9 +57,11 @@ button:active{background:#fff2}button:disabled{opacity:.32;cursor:default}button
 #gift-answer::placeholder{color:#98a398}.gate-feedback{font-size:.84rem;line-height:1.4;color:#ffd0bb;min-height:19px;margin:8px 0 13px;text-align:left}
 .gate-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #gate-reminder:not([hidden]){animation:gift-reminder .35s ease both}@keyframes gift-reminder{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(max-width:760px),(orientation:portrait){#gift-gate{background:radial-gradient(ellipse at 50% 35%,#143529 0%,#071b18 47%,#040e10 80%)}.gate-card{grid-template-columns:1fr;gap:clamp(22px,4vh,48px);padding:0;max-width:640px;justify-items:center}.gate-art{width:min(100%,420px,48svh);max-width:none}.gate-content{justify-self:center;text-align:center;width:min(100%,390px)}.gate-content h2{font-size:clamp(1.9rem,6.5vw,2.7rem);margin-bottom:24px;max-width:17ch;margin-left:auto;margin-right:auto}.gate-copy{margin-left:auto;margin-right:auto}.gate-actions{margin:0 auto}.gate-feedback{text-align:left}.gate-back{margin:12px auto 0!important}}
-@media(max-height:590px){#gift-gate{padding:18px 24px}.gate-card{gap:16px}.gate-art{max-height:35svh;max-width:35svh}.gate-content h2{font-size:1.65rem;margin-bottom:16px}.gate-copy{margin-bottom:14px}#gift-gate button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){#gate-reminder{animation:none}}
+@media(max-width:560px),(orientation:portrait){#gift-gate{background:radial-gradient(ellipse at 50% 35%,#143529 0%,#071b18 47%,#040e10 80%)}.gate-card{grid-template-columns:minmax(0,1fr);gap:clamp(12px,3vh,36px);padding:0;max-width:640px;justify-items:center}.gate-art{width:min(100vw,490px,54vh);width:min(100vw,490px,54svh);max-width:none}.gate-content{justify-self:center;text-align:center;width:min(100%,390px)}.gate-content h2{font-size:clamp(1.9rem,6.5vw,2.7rem);margin-bottom:24px;max-width:17ch;margin-left:auto;margin-right:auto}.gate-copy{margin-left:auto;margin-right:auto}.gate-actions{margin:0 auto}.gate-feedback{text-align:left}.gate-back{margin:12px auto 0!important}}
+@media(max-height:670px){#gift-gate{padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}.gate-card{gap:12px}.gate-content h2{font-size:1.65rem;margin-bottom:16px}.gate-copy{margin-bottom:14px}#gift-gate button{min-height:44px}.gate-art{max-width:80vh;max-width:80svh}}
+@media(max-height:670px) and (orientation:portrait){.gate-art{max-width:46vh;max-width:46svh}}
+@media(orientation:landscape) and (max-height:550px){.gate-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gate-art{width:100%}.gate-content h2{font-size:clamp(1.35rem,4.5vw,1.9rem)}.gate-copy{font-size:.91rem;line-height:1.4;margin-top:0}.gate-feedback{margin:5px 0 9px}}
+@media(prefers-reduced-motion:reduce){#gate-reminder,.gate-art:not(.gift-art-ready) img{animation:none}}
 
 
 /* The preview floats beside the scene; it never blocks or blurs the tree. */
